@@ -13,7 +13,6 @@
           <a-option>java</a-option>
           <a-option>cpp</a-option>
           <a-option>go</a-option>
-          <a-option>html</a-option>
         </a-select>
       </a-form-item>
       <a-form-item>
@@ -33,8 +32,16 @@
       }"
       @page-change="onPageChange"
     >
+      <template #status="{ record }">
+        {{ STATUS_TEXT[record.status as number] ?? record.status }}
+      </template>
       <template #judgeInfo="{ record }">
         {{ JSON.stringify(record.judgeInfo) }}
+      </template>
+      <template #questionId="{ record }">
+        <a-link @click="toQuestionPage(record.questionId)">
+          {{ record.questionId }}
+        </a-link>
       </template>
       <template #createTime="{ record }">
         {{ moment(record.createTime).format("YYYY-MM-DD") }}
@@ -44,9 +51,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watchEffect } from "vue";
+import { ref, watchEffect } from "vue";
 import {
-  Question,
   QuestionControllerService,
   QuestionSubmitQueryRequest,
 } from "../../../generated";
@@ -55,6 +61,16 @@ import { useRouter } from "vue-router";
 import moment from "moment";
 
 const tableRef = ref();
+
+/**
+ * 判题状态文案（与后端 QuestionSubmitStatusEnum 对应）
+ */
+const STATUS_TEXT: Record<number, string> = {
+  0: "等待中",
+  1: "判题中",
+  2: "成功",
+  3: "失败",
+};
 
 const dataList = ref([]);
 const total = ref(0);
@@ -88,13 +104,6 @@ watchEffect(() => {
   loadData();
 });
 
-/**
- * 页面加载时，请求数据
- */
-onMounted(() => {
-  loadData();
-});
-
 const columns = [
   {
     title: "提交号",
@@ -110,11 +119,11 @@ const columns = [
   },
   {
     title: "判题状态",
-    dataIndex: "status",
+    slotName: "status",
   },
   {
     title: "题目 id",
-    dataIndex: "questionId",
+    slotName: "questionId",
   },
   {
     title: "提交者 id",
@@ -137,11 +146,11 @@ const router = useRouter();
 
 /**
  * 跳转到做题页面
- * @param question
+ * @param questionId
  */
-const toQuestionPage = (question: Question) => {
+const toQuestionPage = (questionId: string | number) => {
   router.push({
-    path: `/view/question/${question.id}`,
+    path: `/view/question/${questionId}`,
   });
 };
 

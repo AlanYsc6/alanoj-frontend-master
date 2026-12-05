@@ -21,9 +21,23 @@
         </a-menu-item>
       </a-menu>
     </a-col>
-    <a-col flex="100px">
-      <div>
-        {{ store.state.user?.loginUser?.userName ?? "未登录" }}
+    <a-col flex="160px">
+      <div class="user-info">
+        <template v-if="isLogin">
+          <a-space class="user-name">
+            <a-avatar :size="26" :image-url="loginUser.userAvatar || undefined">
+              {{ displayName.slice(0, 1) }}
+            </a-avatar>
+            <span>{{ displayName }}</span>
+            <a-link @click="doLogout">退出</a-link>
+          </a-space>
+        </template>
+        <template v-else>
+          <a-space>
+            <a-link @click="toLoginPage">登录</a-link>
+            <a-link @click="toRegisterPage">注册</a-link>
+          </a-space>
+        </template>
       </div>
     </a-col>
   </a-row>
@@ -31,17 +45,37 @@
 
 <script setup lang="ts">
 import { routes } from "../router/routes";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import { computed, ref } from "vue";
 import { useStore } from "vuex";
 import checkAccess from "@/access/checkAccess";
+import ACCESS_ENUM from "@/access/accessEnum";
+import { UserControllerService } from "../../generated";
+import message from "@arco-design/web-vue/es/message";
 
 const router = useRouter();
 const store = useStore();
 
+const loginUser = computed(() => store.state.user.loginUser ?? {});
+
+/**
+ * 是否已登录
+ */
+const isLogin = computed(() => {
+  const userRole = loginUser.value.userRole;
+  return !!userRole && userRole !== ACCESS_ENUM.NOT_LOGIN;
+});
+
+/**
+ * 展示的用户名
+ */
+const displayName = computed(() => {
+  return loginUser.value.userName || "用户";
+});
+
 // 展示在菜单的路由数组
 const visibleRoutes = computed(() => {
-  return routes.filter((item, index) => {
+  return routes.filter((item) => {
     if (item.meta?.hideInMenu) {
       return false;
     }
@@ -59,19 +93,41 @@ const visibleRoutes = computed(() => {
 const selectedKeys = ref(["/"]);
 
 // 路由跳转后，更新选中的菜单项
-router.afterEach((to, from, failure) => {
+router.afterEach((to) => {
   selectedKeys.value = [to.path];
 });
-
-console.log();
-
-setTimeout(() => {
-  store.dispatch("user/getLoginUser");
-}, 3000);
 
 const doMenuClick = (key: string) => {
   router.push({
     path: key,
+  });
+};
+
+/**
+ * 退出登录
+ */
+const doLogout = async () => {
+  const res = await UserControllerService.userLogoutUsingPost();
+  if (res.code === 0) {
+    await store.dispatch("user/getLoginUser");
+    message.success("已退出登录");
+    router.push({
+      path: "/",
+    });
+  } else {
+    message.error("退出失败，" + res.message);
+  }
+};
+
+const toLoginPage = () => {
+  router.push({
+    path: "/user/login",
+  });
+};
+
+const toRegisterPage = () => {
+  router.push({
+    path: "/user/register",
   });
 };
 </script>
@@ -89,5 +145,16 @@ const doMenuClick = (key: string) => {
 
 .logo {
   height: 48px;
+}
+
+.user-info {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 16px;
+}
+
+.user-name {
+  color: #444;
 }
 </style>

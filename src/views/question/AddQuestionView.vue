@@ -102,11 +102,22 @@ import { onMounted, ref } from "vue";
 import MdEditor from "@/components/MdEditor.vue";
 import { QuestionControllerService } from "../../../generated";
 import message from "@arco-design/web-vue/es/message";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
+import ACCESS_ENUM from "@/access/accessEnum";
 
 const route = useRoute();
+const router = useRouter();
+const store = useStore();
 // 如果页面地址包含 update，视为更新页面
 const updatePage = route.path.includes("update");
+
+/**
+ * 是否为管理员（管理员走 /question/update，普通用户走 /question/edit）
+ */
+const isAdmin = () => {
+  return store.state.user.loginUser?.userRole === ACCESS_ENUM.ADMIN;
+};
 
 let form = ref({
   title: "",
@@ -174,14 +185,17 @@ onMounted(() => {
 });
 
 const doSubmit = async () => {
-  console.log(form.value);
   // 区分更新还是创建
   if (updatePage) {
-    const res = await QuestionControllerService.updateQuestionUsingPost(
-      form.value
-    );
+    // 管理员调用 update（可指定全部字段），普通用户调用 edit（仅本人题目）
+    const res = isAdmin()
+      ? await QuestionControllerService.updateQuestionUsingPost(form.value)
+      : await QuestionControllerService.editQuestionUsingPost(form.value);
     if (res.code === 0) {
       message.success("更新成功");
+      router.push({
+        path: isAdmin() ? "/manage/question/" : "/my/question",
+      });
     } else {
       message.error("更新失败，" + res.message);
     }
@@ -191,6 +205,9 @@ const doSubmit = async () => {
     );
     if (res.code === 0) {
       message.success("创建成功");
+      router.push({
+        path: "/my/question",
+      });
     } else {
       message.error("创建失败，" + res.message);
     }

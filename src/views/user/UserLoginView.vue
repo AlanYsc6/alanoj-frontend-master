@@ -30,7 +30,7 @@
 import { reactive } from "vue";
 import { UserControllerService, UserLoginRequest } from "../../../generated";
 import message from "@arco-design/web-vue/es/message";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useStore } from "vuex";
 
 /**
@@ -42,6 +42,7 @@ const form = reactive({
 } as UserLoginRequest);
 
 const router = useRouter();
+const route = useRoute();
 const store = useStore();
 
 /**
@@ -50,11 +51,12 @@ const store = useStore();
  */
 const handleSubmit = async () => {
   const res = await UserControllerService.userLoginUsingPost(form);
-  // 登录成功，跳转到主页
+  // 登录成功，跳转到目标页（默认主页）
   if (res.code === 0) {
     await store.dispatch("user/getLoginUser");
+    const redirect = route.query.redirect as string;
     router.push({
-      path: "/",
+      path: redirect || "/",
       replace: true,
     });
   } else {
