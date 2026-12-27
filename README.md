@@ -1,36 +1,22 @@
 # Alan OJ 前端
 
-## 根据后台生成代码
+做题和提交记录筛选仅提供 Java 和 C。提交语言标识分别为 java 和 c，默认选择 Java。当前后端只保存提交记录，尚未接入自动判题。
 
-```shell
-openapi --input http://localhost:8101/api/v2/api-docs --output ./generated --client axios
-```
+## 本地开发
 
+安装依赖后启动开发服务器。
 
-## Project setup
+~~~shell
+npm ci
+npm run serve
+~~~
 
-```
-yarn install
-```
+运行 npm run build 构建生产版本，运行 npm run lint 检查代码。
 
-### Compiles and hot-reloads for development
+## 更新后端接口
 
-```
-yarn serve
-```
+后端启动后在项目根目录执行以下命令。
 
-### Compiles and minifies for production
-
-```
-yarn build
-```
-
-### Lints and fixes files
-
-```
-yarn lint
-```
-
-### Customize configuration
-
-See [Configuration Reference](https://cli.vuejs.org/config/).
+~~~shell
+npx openapi --input http://localhost:8101/api/v2/api-docs --output ./generated --client axios
+~~~

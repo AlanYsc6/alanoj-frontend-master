@@ -1,7 +1,6 @@
 <template>
   <div id="manageQuestionView">
     <a-table
-      :ref="tableRef"
       :columns="columns"
       :data="dataList"
       :pagination="{
@@ -27,8 +26,6 @@ import { ref, watchEffect } from "vue";
 import { Question, QuestionControllerService } from "../../../generated";
 import message from "@arco-design/web-vue/es/message";
 import { useRouter } from "vue-router";
-
-const tableRef = ref();
 
 const dataList = ref([]);
 const total = ref(0);

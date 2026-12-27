@@ -10,9 +10,8 @@
           :style="{ width: '320px' }"
           placeholder="选择编程语言"
         >
-          <a-option>java</a-option>
-          <a-option>cpp</a-option>
-          <a-option>go</a-option>
+          <a-option value="java">Java</a-option>
+          <a-option value="c">C</a-option>
         </a-select>
       </a-form-item>
       <a-form-item>
@@ -21,7 +20,6 @@
     </a-form>
     <a-divider size="0" />
     <a-table
-      :ref="tableRef"
       :columns="columns"
       :data="dataList"
       :pagination="{
@@ -59,8 +57,6 @@ import {
 import message from "@arco-design/web-vue/es/message";
 import { useRouter } from "vue-router";
 import moment from "moment";
-
-const tableRef = ref();
 
 /**
  * 判题状态文案（与后端 QuestionSubmitStatusEnum 对应）
