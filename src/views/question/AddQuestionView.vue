@@ -1,6 +1,6 @@
 <template>
   <div id="addQuestionView">
-    <h2>创建题目</h2>
+    <h2>{{ updatePage ? "编辑题目" : "创建题目" }}</h2>
     <a-form :model="form" label-align="left">
       <a-form-item field="title" label="标题">
         <a-input v-model="form.title" placeholder="请输入标题" />
@@ -9,44 +9,55 @@
         <a-input-tag v-model="form.tags" placeholder="请选择标签" allow-clear />
       </a-form-item>
       <a-form-item field="content" label="题目内容">
-        <MdEditor :value="form.content" :handle-change="onContentChange" />
+        <MdEditor
+          biz="question"
+          :question-id="form.id"
+          @uploading="contentUploading = $event"
+          :value="form.content"
+          :handle-change="onContentChange"
+        />
       </a-form-item>
       <a-form-item field="answer" label="答案">
-        <MdEditor :value="form.answer" :handle-change="onAnswerChange" />
+        <MdEditor
+          biz="answer"
+          :question-id="form.id"
+          @uploading="answerUploading = $event"
+          :value="form.answer"
+          :handle-change="onAnswerChange"
+        />
       </a-form-item>
       <a-form-item label="判题配置" :content-flex="false" :merge-props="false">
         <a-space direction="vertical" style="min-width: 480px">
-          <a-form-item field="judgeConfig.timeLimit" label="时间限制">
+          <a-form-item field="judgeConfig.timeLimit" label="时间 (ms)">
             <a-input-number
               v-model="form.judgeConfig.timeLimit"
               placeholder="请输入时间限制"
               mode="button"
-              min="0"
+              :min="1"
+              :max="5000"
+              :precision="0"
               size="large"
             />
           </a-form-item>
-          <a-form-item field="judgeConfig.memoryLimit" label="内存限制">
+          <a-form-item field="judgeConfig.memoryLimit" label="内存 (KB)">
             <a-input-number
               v-model="form.judgeConfig.memoryLimit"
               placeholder="请输入内存限制"
               mode="button"
-              min="0"
+              :min="1"
+              :max="262144"
+              :precision="0"
               size="large"
             />
           </a-form-item>
-          <a-form-item field="judgeConfig.stackLimit" label="堆栈限制">
-            <a-input-number
-              v-model="form.judgeConfig.stackLimit"
-              placeholder="请输入堆栈限制"
-              mode="button"
-              min="0"
-              size="large"
-            />
-          </a-form-item>
+          <a-typography-text type="secondary"
+            >每组最多 5000 ms、262144
+            KB。沙箱暂不单独统计堆栈。</a-typography-text
+          >
         </a-space>
       </a-form-item>
       <a-form-item
-        label="测试用例配置"
+        :label="`测试用例 (${form.judgeCase.length}/20)`"
         :content-flex="false"
         :merge-props="false"
       >
@@ -58,38 +69,52 @@
           <a-space direction="vertical" style="min-width: 640px">
             <a-form-item
               :field="`form.judgeCase[${index}].input`"
-              :label="`输入用例-${index}`"
+              :label="`输入用例-${index + 1}`"
               :key="index"
             >
-              <a-input
+              <a-textarea
+                :auto-size="{ minRows: 2, maxRows: 10 }"
                 v-model="judgeCaseItem.input"
                 placeholder="请输入测试输入用例"
               />
             </a-form-item>
             <a-form-item
               :field="`form.judgeCase[${index}].output`"
-              :label="`输出用例-${index}`"
+              :label="`输出用例-${index + 1}`"
               :key="index"
             >
-              <a-input
+              <a-textarea
+                :auto-size="{ minRows: 2, maxRows: 10 }"
                 v-model="judgeCaseItem.output"
                 placeholder="请输入测试输出用例"
               />
             </a-form-item>
-            <a-button status="danger" @click="handleDelete(index)">
+            <a-button
+              status="danger"
+              :disabled="form.judgeCase.length === 1"
+              @click="handleDelete(index)"
+            >
               删除
             </a-button>
           </a-space>
         </a-form-item>
         <div style="margin-top: 32px">
-          <a-button @click="handleAdd" type="outline" status="success"
+          <a-button
+            @click="handleAdd"
+            :disabled="form.judgeCase.length >= 20"
+            type="outline"
+            status="success"
             >新增测试用例
           </a-button>
         </div>
       </a-form-item>
       <div style="margin-top: 16px" />
       <a-form-item>
-        <a-button type="primary" style="min-width: 200px" @click="doSubmit"
+        <a-button
+          type="primary"
+          style="min-width: 200px"
+          :disabled="contentUploading || answerUploading"
+          @click="doSubmit"
           >提交
         </a-button>
       </a-form-item>
@@ -119,15 +144,18 @@ const isAdmin = () => {
   return store.state.user.loginUser?.userRole === ACCESS_ENUM.ADMIN;
 };
 
-let form = ref({
+const contentUploading = ref(false);
+const answerUploading = ref(false);
+const form = ref({
+  id: undefined as number | undefined,
   title: "",
-  tags: [],
+  tags: [] as string[],
   answer: "",
   content: "",
   judgeConfig: {
-    memoryLimit: 1000,
+    memoryLimit: 262144,
     stackLimit: 1000,
-    timeLimit: 1000,
+    timeLimit: 2000,
   },
   judgeCase: [
     {
@@ -142,39 +170,21 @@ let form = ref({
  */
 const loadData = async () => {
   const id = route.query.id;
-  if (!id) {
-    return;
-  }
-  const res = await QuestionControllerService.getQuestionByIdUsingGet(
-    id as any
-  );
-  if (res.code === 0) {
-    form.value = res.data as any;
-    // json 转 js 对象
-    if (!form.value.judgeCase) {
-      form.value.judgeCase = [
-        {
-          input: "",
-          output: "",
-        },
-      ];
-    } else {
-      form.value.judgeCase = JSON.parse(form.value.judgeCase as any);
-    }
-    if (!form.value.judgeConfig) {
-      form.value.judgeConfig = {
-        memoryLimit: 1000,
-        stackLimit: 1000,
-        timeLimit: 1000,
-      };
-    } else {
-      form.value.judgeConfig = JSON.parse(form.value.judgeConfig as any);
-    }
-    if (!form.value.tags) {
-      form.value.tags = [];
-    } else {
-      form.value.tags = JSON.parse(form.value.tags as any);
-    }
+  if (!updatePage || typeof id !== "string") return;
+  const res = await QuestionControllerService.getQuestionByIdUsingGet(id);
+  if (res.code === 0 && res.data) {
+    const q = res.data;
+    form.value = {
+      id: q.id,
+      title: q.title ?? "",
+      content: q.content ?? "",
+      answer: q.answer ?? "",
+      tags: q.tags ? JSON.parse(q.tags) : [],
+      judgeCase: q.judgeCase ? JSON.parse(q.judgeCase) : form.value.judgeCase,
+      judgeConfig: q.judgeConfig
+        ? JSON.parse(q.judgeConfig)
+        : form.value.judgeConfig,
+    };
   } else {
     message.error("加载失败，" + res.message);
   }
@@ -185,6 +195,19 @@ onMounted(() => {
 });
 
 const doSubmit = async () => {
+  const { title, content, tags, judgeCase, judgeConfig } = form.value;
+  if (
+    !title.trim() ||
+    !content.trim() ||
+    !tags.length ||
+    !judgeCase.length ||
+    judgeCase.length > 20 ||
+    !judgeConfig.timeLimit ||
+    !judgeConfig.memoryLimit
+  ) {
+    message.warning("请填写标题、标签、内容、判题限制及 1 至 20 组用例");
+    return;
+  }
   // 区分更新还是创建
   if (updatePage) {
     // 管理员调用 update（可指定全部字段），普通用户调用 edit（仅本人题目）

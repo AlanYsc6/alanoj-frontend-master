@@ -33,6 +33,12 @@ export const routes: Array<RouteRecordRaw> = [
     },
   },
   {
+    path: "/profile",
+    name: "个人中心",
+    component: () => import("@/views/user/ProfileView.vue"),
+    meta: { access: ACCESS_ENUM.USER, hideInMenu: true },
+  },
+  {
     path: "/questions",
     name: "浏览题目",
     component: QuestionsView,
@@ -41,6 +47,7 @@ export const routes: Array<RouteRecordRaw> = [
     path: "/question_submit",
     name: "浏览题目提交",
     component: QuestionSubmitView,
+    meta: { access: ACCESS_ENUM.USER },
   },
   {
     path: "/view/question/:id",

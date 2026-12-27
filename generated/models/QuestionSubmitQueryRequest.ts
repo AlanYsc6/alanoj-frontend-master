@@ -7,7 +7,7 @@ export type QuestionSubmitQueryRequest = {
     current?: number;
     language?: string;
     pageSize?: number;
-    questionId?: number;
+    questionId?: number | string;
     sortField?: string;
     sortOrder?: string;
     status?: number;

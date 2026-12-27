@@ -55,10 +55,11 @@ const handleSubmit = async () => {
   if (res.code === 0) {
     await store.dispatch("user/getLoginUser");
     const redirect = route.query.redirect as string;
-    router.push({
-      path: redirect || "/",
-      replace: true,
-    });
+    router.replace(
+      typeof redirect === "string" && /^\/(?!\/)/.test(redirect)
+        ? redirect
+        : "/"
+    );
   } else {
     message.error("登陆失败，" + res.message);
   }

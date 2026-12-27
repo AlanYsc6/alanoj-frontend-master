@@ -11,22 +11,48 @@
       }"
       @page-change="onPageChange"
     >
+      <template #details="{ record }">
+        <a-link @click="selected = record">查看详情</a-link>
+      </template>
       <template #optional="{ record }">
         <a-space>
           <a-button type="primary" @click="doUpdate(record)"> 修改</a-button>
-          <a-button status="danger" @click="doDelete(record)">删除</a-button>
+          <a-popconfirm
+            content="确认删除题目及其所有提交记录？"
+            @ok="doDelete(record)"
+          >
+            <a-button status="danger">删除</a-button>
+          </a-popconfirm>
         </a-space>
       </template>
     </a-table>
+    <a-modal
+      :visible="!!selected"
+      :title="selected?.title"
+      :footer="false"
+      @cancel="selected = undefined"
+    >
+      <template v-if="selected">
+        <h4>题目内容</h4>
+        <MdViewer :value="selected.content || ''" />
+        <h4>参考答案</h4>
+        <MdViewer :value="selected.answer || ''" />
+        <h4>判题配置及用例</h4>
+        <pre>{{ selected.judgeConfig }}</pre>
+        <pre>{{ selected.judgeCase }}</pre>
+      </template>
+    </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
+import MdViewer from "@/components/MdViewer.vue";
 import { ref, watchEffect } from "vue";
 import { Question, QuestionControllerService } from "../../../generated";
 import message from "@arco-design/web-vue/es/message";
 import { useRouter } from "vue-router";
 
+const selected = ref<Question>();
 const dataList = ref([]);
 const total = ref(0);
 const searchParams = ref({
@@ -55,7 +81,7 @@ watchEffect(() => {
 
 const columns = [
   {
-    title: "id",
+    title: "题号",
     dataIndex: "id",
   },
   {
@@ -63,16 +89,12 @@ const columns = [
     dataIndex: "title",
   },
   {
-    title: "内容",
-    dataIndex: "content",
+    title: "题目详情",
+    slotName: "details",
   },
   {
     title: "标签",
     dataIndex: "tags",
-  },
-  {
-    title: "答案",
-    dataIndex: "answer",
   },
   {
     title: "提交数",
@@ -81,14 +103,6 @@ const columns = [
   {
     title: "通过数",
     dataIndex: "acceptedNum",
-  },
-  {
-    title: "判题配置",
-    dataIndex: "judgeConfig",
-  },
-  {
-    title: "判题用例",
-    dataIndex: "judgeCase",
   },
   {
     title: "用户id",
@@ -136,6 +150,10 @@ const doUpdate = (question: Question) => {
 </script>
 
 <style scoped>
-#manageQuestionView {
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 30vh;
+  overflow: auto;
 }
 </style>

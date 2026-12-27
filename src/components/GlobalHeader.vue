@@ -21,14 +21,24 @@
         </a-menu-item>
       </a-menu>
     </a-col>
-    <a-col flex="160px">
+    <a-col flex="210px">
       <div class="user-info">
         <template v-if="isLogin">
           <a-space class="user-name">
-            <a-avatar :size="26" :image-url="loginUser.userAvatar || undefined">
-              {{ displayName.slice(0, 1) }}
-            </a-avatar>
-            <span>{{ displayName }}</span>
+            <router-link
+              class="profile"
+              to="/profile"
+              title="个人中心"
+              aria-label="个人中心"
+            >
+              <a-avatar
+                :size="28"
+                :image-url="loginUser.userAvatar || undefined"
+              >
+                {{ displayName.slice(0, 1) }}
+              </a-avatar>
+              <span>{{ displayName }}</span>
+            </router-link>
             <a-link @click="doLogout">退出</a-link>
           </a-space>
         </template>
@@ -154,6 +164,22 @@ const toRegisterPage = () => {
   padding-right: 16px;
 }
 
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.profile:hover {
+  color: rgb(var(--primary-6));
+}
+.profile > span:last-child {
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .user-name {
   color: #444;
 }

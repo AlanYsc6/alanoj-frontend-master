@@ -20,7 +20,7 @@ router.beforeEach(async (to, from, next) => {
       !loginUser.userRole ||
       loginUser.userRole === ACCESS_ENUM.NOT_LOGIN
     ) {
-      next(`/user/login?redirect=${to.fullPath}`);
+      next({ path: "/user/login", query: { redirect: to.fullPath } });
       return;
     }
     // 如果已经登陆了，但是权限不足，那么跳转到无权限页面
