@@ -14,7 +14,7 @@
     <Editor
       :value="value"
       :mode="mode"
-      :plugins="plugins"
+      :plugins="mdPlugins"
       :upload-images="uploadImages"
       @change="handleChange"
     />
@@ -22,11 +22,11 @@
 </template>
 
 <script setup lang="ts">
-import gfm from "@bytemd/plugin-gfm";
-import highlight from "@bytemd/plugin-highlight";
+import "bytemd/dist/index.css";
 import { Editor } from "@bytemd/vue-next";
 import { ref, withDefaults, defineProps, defineEmits } from "vue";
 import message from "@arco-design/web-vue/es/message";
+import { mdPlugins } from "@/utils/mdPlugins";
 import { uploadImage, validateImage } from "@/utils/uploadImage";
 
 /**
@@ -39,8 +39,6 @@ interface Props {
   mode?: string;
   handleChange: (v: string) => void;
 }
-
-const plugins = [gfm(), highlight()];
 
 /**
  * 给组件指定初始值

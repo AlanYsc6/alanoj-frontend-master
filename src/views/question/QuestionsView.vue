@@ -40,7 +40,7 @@
         }}
       </template>
       <template #createTime="{ record }">
-        {{ moment(record.createTime).format("YYYY-MM-DD") }}
+        {{ formatDate(record.createTime) }}
       </template>
       <template #optional="{ record }">
         <a-space>
@@ -62,7 +62,7 @@ import {
 } from "../../../generated";
 import message from "@arco-design/web-vue/es/message";
 import { useRouter } from "vue-router";
-import moment from "moment";
+import { formatDate } from "@/utils/formatDate";
 
 const dataList = ref([]);
 const total = ref(0);

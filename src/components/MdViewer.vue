@@ -1,12 +1,12 @@
 <template>
-  <Viewer :value="value" :plugins="plugins" />
+  <Viewer :value="value" :plugins="mdPlugins" />
 </template>
 
 <script setup lang="ts">
-import gfm from "@bytemd/plugin-gfm";
-import highlight from "@bytemd/plugin-highlight";
+import "bytemd/dist/index.css";
 import { Viewer } from "@bytemd/vue-next";
 import { withDefaults, defineProps } from "vue";
+import { mdPlugins } from "@/utils/mdPlugins";
 
 /**
  * 定义组件属性类型
@@ -14,8 +14,6 @@ import { withDefaults, defineProps } from "vue";
 interface Props {
   value: string;
 }
-
-const plugins = [gfm(), highlight()];
 
 /**
  * 给组件指定初始值

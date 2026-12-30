@@ -61,7 +61,7 @@
         </a-link>
       </template>
       <template #createTime="{ record }">
-        {{ moment(record.createTime).format("YYYY-MM-DD") }}
+        {{ formatDate(record.createTime) }}
       </template>
     </a-table>
     <a-modal
@@ -102,7 +102,7 @@ import {
 } from "../../../generated";
 import message from "@arco-design/web-vue/es/message";
 import { useRouter } from "vue-router";
-import moment from "moment";
+import { formatDate } from "@/utils/formatDate";
 
 /**
  * 判题状态文案（与后端 QuestionSubmitStatusEnum 对应）

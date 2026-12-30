@@ -1,31 +1,30 @@
 import { RouteRecordRaw } from "vue-router";
-import UserLayout from "@/layouts/UserLayout.vue";
-import UserLoginView from "@/views/user/UserLoginView.vue";
-import UserRegisterView from "@/views/user/UserRegisterView.vue";
-import NoAuthView from "@/views/NoAuthView.vue";
 import ACCESS_ENUM from "@/access/accessEnum";
-import AddQuestionView from "@/views/question/AddQuestionView.vue";
-import ManageQuestionView from "@/views/question/ManageQuestionView.vue";
-import MyQuestionsView from "@/views/question/MyQuestionsView.vue";
-import QuestionsView from "@/views/question/QuestionsView.vue";
-import QuestionSubmitView from "@/views/question/QuestionSubmitView.vue";
-import ViewQuestionView from "@/views/question/ViewQuestionView.vue";
+
+const QuestionsView = () =>
+  import(
+    /* webpackChunkName: "questions" */ "@/views/question/QuestionsView.vue"
+  );
+const AddQuestionView = () =>
+  import(
+    /* webpackChunkName: "add-question" */ "@/views/question/AddQuestionView.vue"
+  );
 
 export const routes: Array<RouteRecordRaw> = [
   {
     path: "/user",
     name: "用户",
-    component: UserLayout,
+    component: () => import("@/layouts/UserLayout.vue"),
     children: [
       {
         path: "/user/login",
         name: "用户登录",
-        component: UserLoginView,
+        component: () => import("@/views/user/UserLoginView.vue"),
       },
       {
         path: "/user/register",
         name: "用户注册",
-        component: UserRegisterView,
+        component: () => import("@/views/user/UserRegisterView.vue"),
       },
     ],
     meta: {
@@ -46,13 +45,13 @@ export const routes: Array<RouteRecordRaw> = [
   {
     path: "/question_submit",
     name: "浏览题目提交",
-    component: QuestionSubmitView,
+    component: () => import("@/views/question/QuestionSubmitView.vue"),
     meta: { access: ACCESS_ENUM.USER },
   },
   {
     path: "/view/question/:id",
     name: "在线做题",
-    component: ViewQuestionView,
+    component: () => import("@/views/question/ViewQuestionView.vue"),
     props: true,
     meta: {
       access: ACCESS_ENUM.USER,
@@ -70,7 +69,7 @@ export const routes: Array<RouteRecordRaw> = [
   {
     path: "/my/question",
     name: "我的题目",
-    component: MyQuestionsView,
+    component: () => import("@/views/question/MyQuestionsView.vue"),
     meta: {
       access: ACCESS_ENUM.USER,
     },
@@ -87,7 +86,7 @@ export const routes: Array<RouteRecordRaw> = [
   {
     path: "/manage/question/",
     name: "管理题目",
-    component: ManageQuestionView,
+    component: () => import("@/views/question/ManageQuestionView.vue"),
     meta: {
       access: ACCESS_ENUM.ADMIN,
     },
@@ -103,7 +102,7 @@ export const routes: Array<RouteRecordRaw> = [
   {
     path: "/noAuth",
     name: "无权限",
-    component: NoAuthView,
+    component: () => import("@/views/NoAuthView.vue"),
     meta: {
       hideInMenu: true,
     },

@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import * as monaco from "monaco-editor";
+import type * as Monaco from "monaco-editor";
 import {
   onMounted,
   onBeforeUnmount,
@@ -36,20 +36,29 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const codeEditorRef = ref();
-const codeEditor = shallowRef<monaco.editor.IStandaloneCodeEditor>();
+const codeEditor = shallowRef<Monaco.editor.IStandaloneCodeEditor>();
+let monacoApi: typeof Monaco | undefined;
+let disposed = false;
 
 watch(
   () => props.language,
   () => {
     const model = codeEditor.value?.getModel();
-    if (model) monaco.editor.setModelLanguage(model, props.language);
+    if (monacoApi && model) {
+      monacoApi.editor.setModelLanguage(model, props.language);
+    }
   }
 );
 
-onMounted(() => {
+onMounted(async () => {
   if (!codeEditorRef.value) {
     return;
   }
+  const monaco = await import(/* webpackChunkName: "monaco" */ "monaco-editor");
+  if (disposed || !codeEditorRef.value) {
+    return;
+  }
+  monacoApi = monaco;
   codeEditor.value = monaco.editor.create(codeEditorRef.value, {
     value: props.value,
     language: props.language,
@@ -68,6 +77,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  disposed = true;
   const model = codeEditor.value?.getModel();
   codeEditor.value?.dispose();
   model?.dispose();
